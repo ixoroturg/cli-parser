@@ -14,13 +14,13 @@ public class MethodVersion {
 		return  "my version from method";
 	}
 	public static void main(String[] args) {
-		Parser.parse(MethodVersion.class, "--version");
+		// Parser.parse(MethodVersion.class, "--version");
 	}
 
 	@OneOf("группа1")
 	@Required
 	@Min(5)
-	@Key('k')
+	@ShortName('k')
 	@LongName("key1")
 	@Description("key for testing")
 	@FullDescription("Full manual for users")

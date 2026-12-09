@@ -35,7 +35,13 @@ public interface Parser {
 	}
 
 
-	public static <T> T parse(Class<T> clazz, String... args){
-		return getProvider().parse(clazz, args);
+	public static <T> T parse(Class<T> clazz, String... args) throws CliParserException, ReflectionException, PositionException {
+		// try {
+			return getProvider().parse(clazz, args);
+		// }catch(ReflectionException e){
+		// 	CliParserException e2 = new CliParserException("Exception while parsing command line arguments");
+		// 	e2.initCause(e);
+		// 	throw e2;
+		// }
 	}
 }

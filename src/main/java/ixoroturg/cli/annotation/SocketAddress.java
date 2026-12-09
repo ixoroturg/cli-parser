@@ -7,6 +7,9 @@ import java.lang.annotation.Target;
 
 @Retention(RetentionPolicy.RUNTIME)
 @Target({ElementType.FIELD, ElementType.METHOD})
-public @interface Key{
-	char value();
+public @interface SocketAddress{
+	public String hostname();
+	public int port() default -1;
+	public String unix();
 }
+

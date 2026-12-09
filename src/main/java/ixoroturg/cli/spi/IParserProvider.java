@@ -568,10 +568,10 @@ public class IParserProvider implements ParserProvider{
 	private AnnotatedElement findByShortName(char name, Class insClazz){
 		AnnotatedElement result = Stream.concat(Arrays.stream((AnnotatedElement[]) insClazz.getDeclaredFields()), Arrays.stream((AnnotatedElement[]) insClazz.getDeclaredMethods()))
 			.filter(mem -> {
-				return mem.isAnnotationPresent(Key.class);
+				return mem.isAnnotationPresent(ShortName.class);
 			})
 			.filter(mem -> {
-				Key ann = mem.getAnnotation(Key.class);
+				ShortName ann = mem.getAnnotation(ShortName.class);
 				return ann.value() == name;
 			})
 			.findFirst().orElse(null);
