@@ -72,9 +72,8 @@ public class Handlers {
 	// }
 
 	static <T> void checkAllowed(Context<T> ctx) throws NotAllowedException{
-		String arg = ctx.arg;
-		if(!ctx.allowed.get(ctx.elem).contains(arg)){
-			throw new NotAllowedException(arg+" is not allowed\n Allowed: "+String.join(", ", ctx.allowed.get(ctx.elem).toArray(String[]::new)));
+		if(ctx.allowed.get(ctx.elem) != null && ctx.allowed.get(ctx.elem).contains(ctx.arg)){
+			throw new NotAllowedException(ctx.arg+" is not allowed\nAllowed: "+String.join(", ", ctx.allowed.get(ctx.elem).toArray(String[]::new)));
 		}
 	}
 	{

@@ -11,11 +11,6 @@ public class NotAllowedException extends CliParserException {
 		super(message);
 		initCause(cause);
 	}
-	// public NotAllowedException(Throwable cause){
-	// 	super(defaultMessage);
-	// 	initCause(cause);
-	// }
-
 }
 
 

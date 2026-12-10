@@ -22,17 +22,13 @@ public class MethodVersion {
 	@Min(5)
 	@ShortName('k')
 	@LongName("key1")
-	@Description("key for testing")
-	@FullDescription("Full manual for users")
 	public int x;
 
 	@Position(1)
-	@Description("Type of tunneling")
 	@Allow({"tun","proxy"})
 	String type = "proxy";
 
 	@Remainder
-	@Description("Файлы для отправки")
 	List<Path> files;
 	
 }
