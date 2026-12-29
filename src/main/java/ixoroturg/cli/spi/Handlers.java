@@ -17,7 +17,7 @@ import java.time.LocalDateTime;
 import java.time.ZonedDateTime;
 import java.util.*;
 
-import ixoroturg.cli.spi.IParserProviderV2.Context;
+import ixoroturg.cli.spi.IParserProvider.Context;
 import ixoroturg.cli.LimitException;
 import ixoroturg.cli.NotAllowedException;
 import ixoroturg.cli.ProcessException;
@@ -35,7 +35,7 @@ public class Handlers {
 			handle(ctx,false);
 		}
 	}
-	static Map<Class<?>, Handler> map = new TreeMap<>();
+	static Map<Class<?>, Handler> map = new HashMap<>();
 
 	private static int MIN = 0, MAX = 1;
 	static long[] limits(AnnotatedElement elem){
@@ -76,7 +76,8 @@ public class Handlers {
 			throw new NotAllowedException(ctx.arg+" is not allowed\nAllowed: "+String.join(", ", ctx.allowed.get(ctx.elem).toArray(String[]::new)));
 		}
 	}
-	{
+	static {
+		// System.out.println("Заполнение мапы");
 		
 		Handler collectionHandler = (ctx, write) -> {
 			try {
@@ -406,7 +407,6 @@ public class Handlers {
 					if(write){
 						AnnotatedElement elem = ctx.elem;
 						if(elem instanceof Field f){
-
 							f.setBoolean(ctx.instance, result);
 						} else if (elem instanceof Method m){
 							m.invoke(ctx.instance, result);
@@ -414,7 +414,7 @@ public class Handlers {
 					} else {
 						ctx.parsedObject = (Boolean)result;
 					}
-					ctx.pointer--;
+					// ctx.pointer--;
 				} catch (IllegalArgumentException | IllegalAccessException | InvocationTargetException e) {
 					throw new ReflectionException(e);
 				}

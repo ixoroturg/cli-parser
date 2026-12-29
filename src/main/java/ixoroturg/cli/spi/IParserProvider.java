@@ -11,7 +11,7 @@ import ixoroturg.cli.annotation.*;
 import ixoroturg.util.Pointer;
 import ixoroturg.cli.*;
 
-public class IParserProviderV2 implements ParserProvider {
+public class IParserProvider implements ParserProvider {
 
 	@Override
 	public String getVersion() {
@@ -166,7 +166,7 @@ public class IParserProviderV2 implements ParserProvider {
 		if(elem.isAnnotationPresent(LongName.class)){
 			ln = elem.getAnnotation(LongName.class).value();
 		}
-		name = String.join(", ", new String[]{sn+"",ln});
+		name = String.join(", ", new String[]{"-"+sn,"--"+ln});
 		return name;
 	}
 
@@ -233,25 +233,31 @@ public class IParserProviderV2 implements ParserProvider {
 	}
 	
 	<T> void processDone(Context<T> ctx) throws LimitException, NotAllowedException, GroupNotAllowedException, ReflectionException, ProcessException, CliParserException, RequiredException, Exception {
-		ctx.elem = ctx.noPosElem;
-		ctx.processNoPos = true;
-		// Handlers.map.get(getType(ctx.elem)).handle(ctx);
-		processArgument(ctx);
-		ctx.elem = ctx.remainderElem;
-		ctx.processRemainder = true;
-		// Handlers.map.get(getType(ctx.elem)).handle(ctx);
-		processArgument(ctx);
+		if(ctx.noPosElem != null){
+			ctx.elem = ctx.noPosElem;
+			ctx.processNoPos = true;
+			// Handlers.map.get(getType(ctx.elem)).handle(ctx);
+			processArgument(ctx);
+		}
+		if(ctx.remainderElem != null){
+			ctx.elem = ctx.remainderElem;
+			ctx.processRemainder = true;
+			// Handlers.map.get(getType(ctx.elem)).handle(ctx);
+			processArgument(ctx);
+		}
 
 		for(AnnotatedElement e: ctx.toProcess){
 			String env = null;
 			if(e.isAnnotationPresent(Environment.class)){
 				env = e.getAnnotation(Environment.class).value();
 			}
-			env = System.getenv(env);
 			if(env != null){
-				ctx.arg = env;
-				ctx.elem = e;
-				processArgument(ctx);
+				env = System.getenv(env);
+				if(env != null){
+					ctx.arg = env;
+					ctx.elem = e;
+					processArgument(ctx);
+				}
 			}
 		};
 
@@ -313,6 +319,8 @@ public class IParserProviderV2 implements ParserProvider {
 			// 	// if(ctx.allowed.get(ctx.elem).contains())
 			// }
 			Class<?> type = getType(ctx.elem);
+			// System.out.println("type: "+type);
+			// System.out.println(Handlers.map);
 			Handlers.map.get(type).handle(ctx);
 
 			ctx.required.remove(ctx.elem);
@@ -469,6 +477,7 @@ public class IParserProviderV2 implements ParserProvider {
 					}
 					toProcess.add(elem);
 				}
+				// System.out.println("Нужны: "+required);
 				if(p == 0){
 					return;
 				}
@@ -511,7 +520,8 @@ public class IParserProviderV2 implements ParserProvider {
 		}
 
 		void startMultipleKeys(){
-			multipleKeys = args[pointer++];
+			// multipleKeys = args[pointer++];
+			multipleKeys = arg;
 			//
 			// for(int i = 1; i < multipleKeys.length(); i++){
 			// 	char ch = multipleKeys.charAt(i);
@@ -536,6 +546,7 @@ public class IParserProviderV2 implements ParserProvider {
 			return multipleKeysPos < multipleKeys.length();
 		}
 		char getNextMultipleKey(){
+			// System.out.println("544: Получаем: "+multipleKeysPos+" из: "+multipleKeys);
 			char ch = multipleKeys.charAt(multipleKeysPos++);
 			return ch;
 		}
@@ -543,7 +554,7 @@ public class IParserProviderV2 implements ParserProvider {
 			return pointer < args.length;
 		}
 		public String next(){
-			arg  = args[pointer++];
+			arg = args[pointer++];
 			return arg;
 		}
 
